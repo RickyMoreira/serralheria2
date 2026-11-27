@@ -436,6 +436,34 @@ const styles = `
   /* ── ANIMATIONS ── */
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   .animate-in { animation: fadeIn 0.25s ease-out; }
+  /* ── PDF / impressão ── */
+  .print-only { display: none; }
+  #print-root { display: none; }
+  .btn-pdf {
+    background: var(--accent); color: #111; border: none; border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px;
+    padding: 12px 22px; cursor: pointer; letter-spacing: .5px;
+  }
+  .btn-pdf:hover { filter: brightness(1.1); }
+  @media print {
+    @page { size: A4; margin: 10mm; }
+    html, body, #root { background: #fff !important; height: auto !important; overflow: visible !important; }
+    #root { display: none !important; }
+    #print-root { display: block !important; width: 100%; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .pdf-cabecalho { font-family: 'JetBrains Mono', monospace; color: #000; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; font-size: 12px; }
+    #print-root, .area-pdf, .area-pdf .drawing-box, .area-pdf .results-card, .area-pdf .legend-box { background: #fff !important; color: #000 !important; border-color: #999 !important; box-shadow: none !important; }
+    .area-pdf .drawing-header, .area-pdf .results-header { background: #eee !important; color: #000 !important; }
+    .area-pdf .drawing-box, .area-pdf .results-card { break-inside: avoid; margin-bottom: 10px; }
+    .area-pdf .corte-table th, .area-pdf .corte-table td { background: #fff !important; color: #000 !important; border-bottom: 1px solid #bbb !important; padding: 4px 6px !important; font-size: 10px !important; }
+    .area-pdf .corte-table th { background: #eee !important; }
+    .area-pdf .corte-table tr { break-inside: avoid; }
+    .area-pdf .corte-table td span { background: #fff !important; color: #000 !important; border-color: #888 !important; }
+    .area-pdf .result-row, .area-pdf .result-label, .area-pdf .result-value { color: #000 !important; }
+    .area-pdf .drawing-svg { width: 100% !important; height: auto !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 `;
 
 
@@ -1080,6 +1108,38 @@ function registrarUso(tipo, dados) {
   } catch (e) { /* nunca atrapalha o cálculo */ }
 }
 
+function AreaPDF({ titulo, children }) {
+  const areaRef = useRef(null);
+  function gerar() {
+    const antigo = document.title;
+    document.title = `SerCalc - ${titulo}`;
+    // copia só o resultado para fora do app: assim a impressão não reserva o espaço do resto da página
+    const alvo = document.createElement("div");
+    alvo.id = "print-root";
+    alvo.innerHTML = areaRef.current ? areaRef.current.outerHTML : "";
+    document.body.appendChild(alvo);
+    const volta = () => {
+      document.title = antigo;
+      if (alvo.parentNode) alvo.parentNode.removeChild(alvo);
+      window.removeEventListener("afterprint", volta);
+    };
+    window.addEventListener("afterprint", volta);
+    window.print();
+  }
+  return (
+    <div className="area-pdf" ref={areaRef}>
+      <div className="print-only pdf-cabecalho">
+        <b>SerCalc Pro — Serralheria Fácil</b> · {titulo} · {new Date().toLocaleDateString("pt-BR")}
+        <div style={{fontSize:10,marginTop:2}}>Cálculo estimativo — confira as medidas antes de cortar. serralheriafacil.com.br</div>
+      </div>
+      <div className="no-print" style={{display:"flex",justifyContent:"flex-end",margin:"4px 0 12px"}}>
+        <button type="button" className="btn-pdf" onClick={gerar}>📄 GERAR PDF</button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /* ===== MODELOS (galeria clicável) ===== */
 function ModeloThumb({ tipo, modelo }) {
   const W = 120, H = 80, m = 6;
@@ -1580,7 +1640,7 @@ function PortaoCalc() {
       </div>
 
       <div ref={drawRef} style={{scrollMarginTop:8}} />
-      {result && (<>
+      {result && (<AreaPDF titulo={`Portão ${form.largura}x${form.altura}m`}>
         <DesenhoPortao L={result.L} H={result.H} folhas={result.folhas}
           nBarrasH={0} nBarrasV={0}
           nMeio={result.nMeio} nTravV={result.nTravV}
@@ -1599,7 +1659,7 @@ function PortaoCalc() {
             <div className="result-row"><span className="result-label">Peso total estimado</span><span className="result-value big">{result.pesoTotal} kg</span></div>
           </div>
         </div>
-      </>)}
+      </AreaPDF>)}
     </div>
   );
 }
@@ -1809,7 +1869,7 @@ function ParapeitoCalc() {
         <button className="btn-reset" onClick={()=>{setForm(f=>({...f,comprimento:"",altura:""}));setResult(null);}}>LIMPAR</button>
       </div>
       <div ref={drawRef} style={{scrollMarginTop:8}} />
-      {result && (<>
+      {result && (<AreaPDF titulo={`Parapeito ${form.comprimento}x${form.altura}m`}>
         <DesenhoParapeito pecas={result.pecas} L={result.L} H={result.H} nPostes={result.nPostes} nElementos={result.nEl} oriPreenchi={form.oriPreenchi} perfilEst={`${form.estA}x${form.estB}x${form.estE}`} perfilPre={`${form.preA}x${form.preB}x${form.preE}`} />
         <ListaCorte pecas={result.pecas} perfilEst={`${form.estA}x${form.estB}x${form.estE}`} perfilPre={`${form.preA}x${form.preB}x${form.preE}`} />
         <div className="results-card">
@@ -1820,7 +1880,7 @@ function ParapeitoCalc() {
             {parseFloat(form.altura)<1.05 && <div className="alert">⚠ Altura abaixo de 1,05m. NBR 9050 exige mínimo de 1,05m em locais públicos.</div>}
           </div>
         </div>
-      </>)}
+      </AreaPDF>)}
     </div>
   );
 }
@@ -2007,7 +2067,7 @@ function GradeCalc() {
         <button className="btn-reset" onClick={()=>{setForm(f=>({...f,largura:"",altura:""}));setResult(null);}}>LIMPAR</button>
       </div>
       <div ref={drawRef} style={{scrollMarginTop:8}} />
-      {result && (<>
+      {result && (<AreaPDF titulo={`Grade ${form.largura}x${form.altura}m`}>
         <DesenhoGrade pecas={result.pecas} L={result.L} H={result.H} nV={result.nV} nH={result.nH} descMoldura={result.descMol} descBarra={result.descBar} />
         <ListaCorte pecas={result.pecas} perfilEst={`mol_${form.molTipo}`} perfilPre={`bar_${form.barTipo}`} />
         <div className="results-card">
@@ -2019,7 +2079,7 @@ function GradeCalc() {
             {!result.aberturaOk && <div className="alert">⚠ Abertura maior que 11cm. NBR 9050 recomenda máx. 11cm para segurança infantil.</div>}
           </div>
         </div>
-      </>)}
+      </AreaPDF>)}
     </div>
   );
 }
