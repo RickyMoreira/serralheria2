@@ -1057,6 +1057,29 @@ function regiaoDefault(id) {
   return { id, ori:"vertical", esp:"10", angulo:"45", preA:30, preB:30, preE:2 };
 }
 
+// ═════════════════════════════════════════════════════════════════════
+// REGISTRO DE USO (Google Planilhas via Apps Script)
+// Cole abaixo a URL do app da web gerada no Apps Script. Vazio = não registra.
+// ═════════════════════════════════════════════════════════════════════
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwAUdap7dTKxudQrKm1U5sQlg3la--lIiCXpeD3nu7l1EA5u1U7PtPNhFHyUPxt0hP5cw/exec";
+const IP_KEY = "sercalc_ip_v1";
+function registrarUso(tipo, dados) {
+  if (!SHEET_URL) return;
+  try {
+    let email = "", ip = "";
+    try { email = localStorage.getItem("sercalc_user_email_v1") || ""; ip = localStorage.getItem(IP_KEY) || ""; } catch (e) { /* sem storage */ }
+    const enviar = (ipFinal) => fetch(SHEET_URL, {
+      method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ tipo, email, ip: ipFinal, dados }),
+    }).catch(() => {});
+    if (ip) enviar(ip);
+    else fetch("https://api.ipify.org?format=json").then(r => r.json())
+      .then(d => { try { localStorage.setItem(IP_KEY, d.ip || ""); } catch (e) { /* ok */ } enviar(d.ip || ""); })
+      .catch(() => enviar(""));
+  } catch (e) { /* nunca atrapalha o cálculo */ }
+}
+
 /* ===== MODELOS (galeria clicável) ===== */
 function ModeloThumb({ tipo, modelo }) {
   const W = 120, H = 80, m = 6;
@@ -1392,6 +1415,8 @@ function PortaoCalc() {
     const mTotal = pecas.reduce((s,p) => s+p.compTotal, 0);
 
     setResult({ pecas, pesoTotal:pesoTotal.toFixed(1), mTotal:mTotal.toFixed(2), L, H, folhas, nMeio:nTravH, nTravV, travOrdenadas, regioes:form.regioes, descEst });
+    registrarUso("portao", { largura:form.largura, altura:form.altura, folhas:form.folhas, travessas:form.travHoriz.length,
+      subdivisoes:form.regioes.map(r => `${r.ori}/${r.esp}cm${r.ori==="diagonal" ? "/"+r.angulo+"°" : ""}`).join(" | "), pesoKg:pesoTotal.toFixed(1) });
   }
 
   const altNum = parseFloat(form.altura) || 0;
@@ -1751,6 +1776,7 @@ function ParapeitoCalc() {
     const pesoTotal=pecas.reduce((s,p)=>s+p.peso,0);
     const mTotal=pecas.reduce((s,p)=>s+p.compTotal,0);
     setResult({pecas,pesoTotal:pesoTotal.toFixed(1),mTotal:mTotal.toFixed(2),L,H,nPostes,nEl,descEst,descPre});
+    registrarUso("parapeito", { comprimento:form.comprimento, altura:form.altura, preenchimento:form.oriPreenchi, espacamento:form.espacamento, pesoKg:pesoTotal.toFixed(1) });
   }
 
   return (
@@ -1934,6 +1960,7 @@ function GradeCalc() {
     const pesoTotal=pecas.reduce((s,p)=>s+p.peso,0);
     const mTotal=pecas.reduce((s,p)=>s+p.compTotal,0);
     setResult({pecas,pesoTotal:pesoTotal.toFixed(1),mTotal:mTotal.toFixed(2),L,H,nV,nH,aberturaOk,espVcm:(espV*100).toFixed(1),descMol,descBar});
+    registrarUso("grade", { largura:form.largura, altura:form.altura, espacamentoV:form.espacamentoV, travessasH:form.nTravH, pesoKg:pesoTotal.toFixed(1) });
   }
 
   const molInfo = getMolInfo();
