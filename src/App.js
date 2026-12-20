@@ -1140,6 +1140,52 @@ function AreaPDF({ titulo, children }) {
   );
 }
 
+/* ===== ORÇAMENTO (preço por kg + % de perda) ===== */
+const PRECO_KEY = "sercalc_preco_kg_v1";
+const PERDA_KEY = "sercalc_perda_v1";
+function lerLS(chave, padrao) {
+  try { const v = localStorage.getItem(chave); return v === null ? padrao : v; } catch (e) { return padrao; }
+}
+function gravarLS(chave, valor) {
+  try { localStorage.setItem(chave, valor); } catch (e) { /* sem storage */ }
+}
+function numBR(v) { return parseFloat(String(v).replace(",", ".")) || 0; }
+function Orcamento({ pesoKg }) {
+  const [preco, setPreco] = useState(() => lerLS(PRECO_KEY, ""));
+  const [perda, setPerda] = useState(() => lerLS(PERDA_KEY, "10"));
+  const peso = numBR(pesoKg);
+  const perdaPct = Math.max(0, numBR(perda));
+  const precoKg = numBR(preco);
+  const pesoComPerda = peso * (1 + perdaPct / 100);
+  const total = pesoComPerda * precoKg;
+  const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const kg = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (
+    <div className="results-card">
+      <div className="results-header">💰 Orçamento do material</div>
+      <div className="results-body">
+        <div className="no-print" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:12}}>
+          <div className="field">
+            <label>Preço do aço <span className="unit">(R$ por kg)</span></label>
+            <input type="text" inputMode="decimal" value={preco} placeholder="Ex: 9.50"
+              onChange={e => { setPreco(e.target.value); gravarLS(PRECO_KEY, e.target.value); }} />
+          </div>
+          <div className="field">
+            <label>Perda / sobra <span className="unit">(% sobre o peso)</span></label>
+            <input type="text" inputMode="decimal" value={perda} placeholder="Ex: 10"
+              onChange={e => { setPerda(e.target.value); gravarLS(PERDA_KEY, e.target.value); }} />
+          </div>
+        </div>
+        <div className="result-row"><span className="result-label">Peso calculado</span><span className="result-value">{kg(peso)} kg</span></div>
+        <div className="result-row"><span className="result-label">Perda adicionada ({perdaPct.toLocaleString("pt-BR")}%)</span><span className="result-value">+ {kg(pesoComPerda - peso)} kg</span></div>
+        <div className="result-row"><span className="result-label">Peso a comprar</span><span className="result-value">{kg(pesoComPerda)} kg</span></div>
+        <div className="result-row"><span className="result-label">Preço por kg</span><span className="result-value">{precoKg > 0 ? brl(precoKg) : "—"}</span></div>
+        <div className="result-row"><span className="result-label">Custo estimado do material</span><span className="result-value big">{precoKg > 0 ? brl(total) : "informe o preço"}</span></div>
+      </div>
+    </div>
+  );
+}
+
 /* ===== MODELOS (galeria clicável) ===== */
 function ModeloThumb({ tipo, modelo }) {
   const W = 120, H = 80, m = 6;
@@ -1659,6 +1705,7 @@ function PortaoCalc() {
             <div className="result-row"><span className="result-label">Peso total estimado</span><span className="result-value big">{result.pesoTotal} kg</span></div>
           </div>
         </div>
+        <Orcamento pesoKg={result.pesoTotal} />
       </AreaPDF>)}
     </div>
   );
@@ -1880,6 +1927,7 @@ function ParapeitoCalc() {
             {parseFloat(form.altura)<1.05 && <div className="alert">⚠ Altura abaixo de 1,05m. NBR 9050 exige mínimo de 1,05m em locais públicos.</div>}
           </div>
         </div>
+        <Orcamento pesoKg={result.pesoTotal} />
       </AreaPDF>)}
     </div>
   );
@@ -2079,6 +2127,7 @@ function GradeCalc() {
             {!result.aberturaOk && <div className="alert">⚠ Abertura maior que 11cm. NBR 9050 recomenda máx. 11cm para segurança infantil.</div>}
           </div>
         </div>
+        <Orcamento pesoKg={result.pesoTotal} />
       </AreaPDF>)}
     </div>
   );
