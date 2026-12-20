@@ -1246,22 +1246,41 @@ function ModeloThumb({ tipo, modelo }) {
   );
 }
 
-function ModelosGaleria({ tipo, modelos, onEscolher }) {
+function ModelosGaleria({ tipo, modelos, onEscolher, limite, onMais, grade }) {
+  const lista = limite ? modelos.slice(0, limite) : modelos;
   return (
     <div className="card" style={{marginBottom:16}}>
-      <div className="card-header">🖼 Escolha o modelo e faça as alterações se necessário</div>
+      <div className="card-header">🖼 {grade ? "Todos os modelos — clique para montar" : "Escolha o modelo e faça as alterações se necessário"}</div>
       <div className="card-body">
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:10}}>
-          {modelos.map(m => (
+        <div style={grade ? {display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(170px,1fr))",gap:12} : {display:"flex",gap:10,overflowX:"auto",paddingBottom:8}}>
+          {lista.map(m => (
             <button key={m.nome} type="button" onClick={()=>onEscolher(m)}
-              style={{cursor:"pointer",textAlign:"left",background:"var(--bg)",border:"1px solid var(--accent)",borderRadius:6,padding:8,color:"inherit",font:"inherit"}}>
+              style={{cursor:"pointer",textAlign:"left",background:"var(--bg)",border:"1px solid var(--accent)",borderRadius:6,padding:8,color:"inherit",font:"inherit",flex:grade ? "initial" : "0 0 160px"}}>
               <ModeloThumb tipo={tipo} modelo={m} />
               <div style={{fontWeight:700,fontSize:13,marginTop:6}}>{m.nome}</div>
               <div style={{fontSize:11,opacity:.8}}>{m.desc}</div>
             </button>
           ))}
+          {limite && onMais && modelos.length > limite && (
+            <button type="button" onClick={onMais}
+              style={{cursor:"pointer",flex:"0 0 160px",background:"transparent",border:"2px dashed var(--accent)",borderRadius:6,padding:8,color:"var(--accent)",font:"inherit",fontWeight:700,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:6,textAlign:"center"}}>
+              <span style={{fontSize:26}}>➕</span>
+              <span style={{fontSize:13}}>Clique aqui para mais modelos</span>
+              <span style={{fontSize:11,opacity:.8}}>+{modelos.length - limite} opções →</span>
+            </button>
+          )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ModelosPagina({ tipo, modelos, onEscolher, onVoltar }) {
+  return (
+    <div className="content" style={{padding:0}}>
+      <button type="button" className="btn-reset" onClick={onVoltar} style={{marginBottom:14}}>← VOLTAR</button>
+      <ModelosGaleria tipo={tipo} modelos={modelos} onEscolher={onEscolher} grade />
+      <button type="button" className="btn-reset" onClick={onVoltar} style={{marginTop:4}}>← VOLTAR</button>
     </div>
   );
 }
@@ -1273,6 +1292,15 @@ const MODELOS_PORTAO = [
   { nome:"Diagonal 45°", desc:"4,00 × 2,00 m · 2 folhas", largura:"4", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("diagonal",10,45)] },
   { nome:"Vertical + travessa", desc:"4,00 × 2,00 m · travessa a 150 cm", largura:"4", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[{pos:150}], regioes:[mkReg("vertical",10), mkReg("horizontal",8)] },
   { nome:"Social 1 folha", desc:"1,00 × 2,00 m · 1 folha", largura:"1", altura:"2", folhas:"1", estA:40, estB:40, estE:2, travHoriz:[], regioes:[mkReg("vertical",8)] },
+  { nome:"Pedestre 2 folhas", desc:"1,60 × 2,00 m · vertical", largura:"1.6", altura:"2", folhas:"2", estA:40, estB:40, estE:2, travHoriz:[], regioes:[mkReg("vertical",9)] },
+  { nome:"Garagem 3 m", desc:"3,00 × 2,00 m · vertical 12 cm", largura:"3", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("vertical",12)] },
+  { nome:"Ripado fechado", desc:"3,50 × 2,10 m · horizontal 5 cm", largura:"3.5", altura:"2.1", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("horizontal",5)] },
+  { nome:"Diagonal 60°", desc:"4,00 × 2,00 m · 60° a cada 12 cm", largura:"4", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("diagonal",12,60)] },
+  { nome:"Diagonal + base fechada", desc:"4,00 × 2,00 m · base horizontal", largura:"4", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[{pos:140}], regioes:[mkReg("diagonal",10,45), mkReg("horizontal",6)] },
+  { nome:"Vertical + base fechada", desc:"3,00 × 1,80 m · base horizontal", largura:"3", altura:"1.8", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[{pos:110}], regioes:[mkReg("vertical",10), mkReg("horizontal",5)] },
+  { nome:"Três faixas", desc:"4,00 × 2,20 m · vert./horiz./vert.", largura:"4", altura:"2.2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[{pos:70},{pos:150}], regioes:[mkReg("vertical",10), mkReg("horizontal",8), mkReg("vertical",10)] },
+  { nome:"Garagem 4 folhas", desc:"5,00 × 2,00 m · 4 folhas", largura:"5", altura:"2", folhas:"4", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("vertical",12)] },
+  { nome:"Sítio 3 fios", desc:"4,00 × 1,40 m · horizontal 25 cm", largura:"4", altura:"1.4", folhas:"2", estA:40, estB:40, estE:2, travHoriz:[], regioes:[mkReg("horizontal",25)] },
 ];
 const MODELOS_PARAPEITO = [
   { nome:"Horizontal 5 fios", desc:"10 m × 1,10 m", comprimento:"10", altura:"1.1", oriPreenchi:"horizontal", espacamento:"12", qtdVertical:"3", postesEsp:"200" },
@@ -1296,6 +1324,7 @@ function PortaoCalc() {
   });
   const [result, setResult] = useState(null);
   const [autoCalc, setAutoCalc] = useState(0);
+  const [galeriaAberta, setGaleriaAberta] = useState(false);
   const drawRef = useRef(null);
   const scrollPend = useRef(false);
   useEffect(() => {
@@ -1322,6 +1351,7 @@ function PortaoCalc() {
       regioes: m.regioes.map((r,i)=>({ ...r, id: i===0 ? 0 : ts+i-1 })),
     }));
     setResult(null);
+    setGaleriaAberta(false);
     setAutoCalc(n => n+1);
   }
 
@@ -1527,9 +1557,13 @@ function PortaoCalc() {
 
   const altNum = parseFloat(form.altura) || 0;
 
+  if (galeriaAberta) {
+    return <ModelosPagina tipo="portao" modelos={MODELOS_PORTAO} onEscolher={aplicarModelo} onVoltar={() => { setGaleriaAberta(false); window.scrollTo(0, 0); }} />;
+  }
+
   return (
     <div className="content" style={{padding:0}}>
-      <ModelosGaleria tipo="portao" modelos={MODELOS_PORTAO} onEscolher={aplicarModelo} />
+      <ModelosGaleria tipo="portao" modelos={MODELOS_PORTAO} onEscolher={aplicarModelo} limite={5} onMais={() => { setGaleriaAberta(true); window.scrollTo(0, 0); }} />
       <div className="grid-2">
         <div className="card">
           <div className="card-header">⚙ Dimensões</div>
