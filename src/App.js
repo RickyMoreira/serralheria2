@@ -1301,16 +1301,33 @@ const MODELOS_PORTAO = [
   { nome:"Três faixas", desc:"4,00 × 2,20 m · vert./horiz./vert.", largura:"4", altura:"2.2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[{pos:70},{pos:150}], regioes:[mkReg("vertical",10), mkReg("horizontal",8), mkReg("vertical",10)] },
   { nome:"Garagem 4 folhas", desc:"5,00 × 2,00 m · 4 folhas", largura:"5", altura:"2", folhas:"4", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("vertical",12)] },
   { nome:"Sítio 3 fios", desc:"4,00 × 1,40 m · horizontal 25 cm", largura:"4", altura:"1.4", folhas:"2", estA:40, estB:40, estE:2, travHoriz:[], regioes:[mkReg("horizontal",25)] },
+  { nome:"Vertical 8 cm", desc:"3,00 × 1,80 m · vão pequeno", largura:"3", altura:"1.8", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("vertical",8)] },
+  { nome:"Social alto 1 folha", desc:"1,20 × 2,40 m · vertical", largura:"1.2", altura:"2.4", folhas:"1", estA:40, estB:40, estE:2, travHoriz:[], regioes:[mkReg("vertical",9)] },
+  { nome:"Diagonal 30°", desc:"3,00 × 2,00 m · 30° a cada 10 cm", largura:"3", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("diagonal",10,30)] },
+  { nome:"Diagonal 3 m", desc:"3,00 × 2,00 m · 45° a cada 12 cm", largura:"3", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("diagonal",12,45)] },
+  { nome:"Horizontal + vertical", desc:"3,50 × 2,00 m · em cima horizontal", largura:"3.5", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[{pos:90}], regioes:[mkReg("horizontal",8), mkReg("vertical",10)] },
+  { nome:"Meia altura fechada", desc:"3,00 × 2,00 m · base horizontal 5 cm", largura:"3", altura:"2", folhas:"2", estA:50, estB:50, estE:3, travHoriz:[{pos:100}], regioes:[mkReg("vertical",10), mkReg("horizontal",5)] },
+  { nome:"Garagem 6 m diagonal", desc:"6,00 × 2,00 m · 4 folhas", largura:"6", altura:"2", folhas:"4", estA:50, estB:50, estE:3, travHoriz:[], regioes:[mkReg("diagonal",12,45)] },
 ];
 const MODELOS_PARAPEITO = [
   { nome:"Horizontal 5 fios", desc:"10 m × 1,10 m", comprimento:"10", altura:"1.1", oriPreenchi:"horizontal", espacamento:"12", qtdVertical:"3", postesEsp:"200" },
   { nome:"Vertical (balaústres)", desc:"10 m × 1,10 m · vão 12 cm", comprimento:"10", altura:"1.1", oriPreenchi:"vertical", espacamento:"12", qtdVertical:"3", postesEsp:"200" },
   { nome:"Escada / sacada", desc:"3 m × 0,90 m · vão 11 cm", comprimento:"3", altura:"0.9", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"2", postesEsp:"150" },
+  { nome:"Piscina / criança", desc:"6 m × 1,20 m · vão 9 cm", comprimento:"6", altura:"1.2", oriPreenchi:"vertical", espacamento:"9", qtdVertical:"3", postesEsp:"150" },
+  { nome:"Sacada pequena", desc:"2 m × 1,05 m · vão 11 cm", comprimento:"2", altura:"1.05", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"2", postesEsp:"100" },
+  { nome:"Horizontal denso", desc:"8 m × 1,10 m · fios a cada 9 cm", comprimento:"8", altura:"1.1", oriPreenchi:"horizontal", espacamento:"9", qtdVertical:"3", postesEsp:"200" },
+  { nome:"Mezanino", desc:"4 m × 1,10 m · horizontal", comprimento:"4", altura:"1.1", oriPreenchi:"horizontal", espacamento:"15", qtdVertical:"3", postesEsp:"200" },
+  { nome:"Escada longa", desc:"5 m × 0,90 m · vão 11 cm", comprimento:"5", altura:"0.9", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"3", postesEsp:"125" },
 ];
 const MODELOS_GRADE = [
   { nome:"Janela simples", desc:"1,20 × 1,00 m · vão 10 cm", largura:"1.2", altura:"1", espacamentoV:"10", nTravH:"0" },
   { nome:"Janela com travessa", desc:"1,50 × 1,20 m · 1 travessa", largura:"1.5", altura:"1.2", espacamentoV:"10", nTravH:"1" },
   { nome:"Grade de muro", desc:"2,50 × 2,00 m · 2 travessas", largura:"2.5", altura:"2", espacamentoV:"12", nTravH:"2" },
+  { nome:"Janela pequena", desc:"0,80 × 0,80 m · vão 10 cm", largura:"0.8", altura:"0.8", espacamentoV:"10", nTravH:"0" },
+  { nome:"Basculante", desc:"1,20 × 0,60 m · vão 8 cm", largura:"1.2", altura:"0.6", espacamentoV:"8", nTravH:"0" },
+  { nome:"Janela alta", desc:"1,00 × 1,50 m · 2 travessas", largura:"1", altura:"1.5", espacamentoV:"10", nTravH:"2" },
+  { nome:"Porta de grade", desc:"0,90 × 2,10 m · 3 travessas", largura:"0.9", altura:"2.1", espacamentoV:"10", nTravH:"3" },
+  { nome:"Varanda", desc:"3,00 × 1,20 m · 1 travessa", largura:"3", altura:"1.2", espacamentoV:"11", nTravH:"1" },
 ];
 
 function PortaoCalc() {
@@ -1856,6 +1873,7 @@ function ParapeitoCalc() {
   });
   const [result, setResult] = useState(null);
   const [autoCalc, setAutoCalc] = useState(0);
+  const [galeriaAberta, setGaleriaAberta] = useState(false);
   const drawRef = useRef(null);
   const scrollPend = useRef(false);
   useEffect(() => {
@@ -1920,9 +1938,19 @@ function ParapeitoCalc() {
     registrarUso("parapeito", { comprimento:form.comprimento, altura:form.altura, preenchimento:form.oriPreenchi, espacamento:form.espacamento, pesoKg:pesoTotal.toFixed(1) });
   }
 
+  function aplicarModelo(m) {
+    setForm(f => ({ ...f, ...m }));
+    setResult(null);
+    setGaleriaAberta(false);
+    setAutoCalc(n => n + 1);
+  }
+  if (galeriaAberta) {
+    return <ModelosPagina tipo="parapeito" modelos={MODELOS_PARAPEITO} onEscolher={aplicarModelo} onVoltar={() => { setGaleriaAberta(false); window.scrollTo(0, 0); }} />;
+  }
+
   return (
     <div className="content" style={{padding:0}}>
-      <ModelosGaleria tipo="parapeito" modelos={MODELOS_PARAPEITO} onEscolher={m=>{setForm(f=>({...f,...m}));setResult(null);setAutoCalc(n=>n+1);}} />
+      <ModelosGaleria tipo="parapeito" modelos={MODELOS_PARAPEITO} onEscolher={aplicarModelo} limite={5} onMais={() => { setGaleriaAberta(true); window.scrollTo(0, 0); }} />
       <div className="grid-2">
         <div className="card">
           <div className="card-header">⚙ Dimensões</div>
@@ -2042,6 +2070,7 @@ function GradeCalc() {
   });
   const [result, setResult] = useState(null);
   const [autoCalc, setAutoCalc] = useState(0);
+  const [galeriaAberta, setGaleriaAberta] = useState(false);
   const drawRef = useRef(null);
   const scrollPend = useRef(false);
   useEffect(() => {
@@ -2107,9 +2136,19 @@ function GradeCalc() {
 
   const molInfo = getMolInfo();
 
+  function aplicarModelo(m) {
+    setForm(f => ({ ...f, ...m }));
+    setResult(null);
+    setGaleriaAberta(false);
+    setAutoCalc(n => n + 1);
+  }
+  if (galeriaAberta) {
+    return <ModelosPagina tipo="grade" modelos={MODELOS_GRADE} onEscolher={aplicarModelo} onVoltar={() => { setGaleriaAberta(false); window.scrollTo(0, 0); }} />;
+  }
+
   return (
     <div className="content" style={{padding:0}}>
-      <ModelosGaleria tipo="grade" modelos={MODELOS_GRADE} onEscolher={m=>{setForm(f=>({...f,...m}));setResult(null);setAutoCalc(n=>n+1);}} />
+      <ModelosGaleria tipo="grade" modelos={MODELOS_GRADE} onEscolher={aplicarModelo} limite={5} onMais={() => { setGaleriaAberta(true); window.scrollTo(0, 0); }} />
       <div className="grid-2">
         <div className="card">
           <div className="card-header">⚙ Dimensões</div>
