@@ -1311,13 +1311,13 @@ const MODELOS_PORTAO = [
 ];
 const MODELOS_PARAPEITO = [
   { nome:"Horizontal 5 fios", desc:"10 m × 1,10 m", comprimento:"10", altura:"1.1", oriPreenchi:"horizontal", espacamento:"12", qtdVertical:"3", postesEsp:"200" },
-  { nome:"Vertical (balaústres)", desc:"10 m × 1,10 m · vão 12 cm", comprimento:"10", altura:"1.1", oriPreenchi:"vertical", espacamento:"12", qtdVertical:"3", postesEsp:"200" },
-  { nome:"Escada / sacada", desc:"3 m × 0,90 m · vão 11 cm", comprimento:"3", altura:"0.9", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"2", postesEsp:"150" },
-  { nome:"Piscina / criança", desc:"6 m × 1,20 m · vão 9 cm", comprimento:"6", altura:"1.2", oriPreenchi:"vertical", espacamento:"9", qtdVertical:"3", postesEsp:"150" },
-  { nome:"Sacada pequena", desc:"2 m × 1,05 m · vão 11 cm", comprimento:"2", altura:"1.05", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"2", postesEsp:"100" },
+  { nome:"Vertical (balaústres)", desc:"10 m × 1,10 m · vão máx. 12 cm", comprimento:"10", altura:"1.1", oriPreenchi:"vertical", espacamento:"12", qtdVertical:"16", postesEsp:"200" },
+  { nome:"Escada / sacada", desc:"3 m × 0,90 m · vão máx. 11 cm", comprimento:"3", altura:"0.9", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"13", postesEsp:"150" },
+  { nome:"Piscina / criança", desc:"6 m × 1,20 m · vão máx. 9 cm", comprimento:"6", altura:"1.2", oriPreenchi:"vertical", espacamento:"9", qtdVertical:"16", postesEsp:"150" },
+  { nome:"Sacada pequena", desc:"2 m × 1,05 m · vão máx. 11 cm", comprimento:"2", altura:"1.05", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"9", postesEsp:"100" },
   { nome:"Horizontal denso", desc:"8 m × 1,10 m · fios a cada 9 cm", comprimento:"8", altura:"1.1", oriPreenchi:"horizontal", espacamento:"9", qtdVertical:"3", postesEsp:"200" },
   { nome:"Mezanino", desc:"4 m × 1,10 m · horizontal", comprimento:"4", altura:"1.1", oriPreenchi:"horizontal", espacamento:"15", qtdVertical:"3", postesEsp:"200" },
-  { nome:"Escada longa", desc:"5 m × 0,90 m · vão 11 cm", comprimento:"5", altura:"0.9", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"3", postesEsp:"125" },
+  { nome:"Escada longa", desc:"5 m × 0,90 m · vão máx. 11 cm", comprimento:"5", altura:"0.9", oriPreenchi:"vertical", espacamento:"11", qtdVertical:"11", postesEsp:"125" },
 ];
 const MODELOS_GRADE = [
   { nome:"Janela simples", desc:"1,20 × 1,00 m · vão 10 cm", largura:"1.2", altura:"1", espacamentoV:"10", nTravH:"0" },
@@ -1343,6 +1343,7 @@ function PortaoCalc() {
   const [autoCalc, setAutoCalc] = useState(0);
   const [galeriaAberta, setGaleriaAberta] = useState(false);
   const drawRef = useRef(null);
+  const formRef = useRef(null);
   const scrollPend = useRef(false);
   useEffect(() => {
     if (autoCalc > 0) { scrollPend.current = true; calcular(); }
@@ -1351,7 +1352,7 @@ function PortaoCalc() {
   useEffect(() => {
     if (result && scrollPend.current) {
       scrollPend.current = false;
-      setTimeout(() => { if (drawRef.current) drawRef.current.scrollIntoView({ behavior:"smooth", block:"start" }); }, 50);
+      setTimeout(() => { if (formRef.current) formRef.current.scrollIntoView({ behavior:"smooth", block:"start" }); }, 50);
     }
   }, [result]);
   const set = (k,v) => setForm(f => ({...f,[k]:v}));
@@ -1581,6 +1582,8 @@ function PortaoCalc() {
   return (
     <div className="content" style={{padding:0}}>
       <ModelosGaleria tipo="portao" modelos={MODELOS_PORTAO} onEscolher={aplicarModelo} limite={5} onMais={() => { setGaleriaAberta(true); window.scrollTo(0, 0); }} />
+      {autoCalc > 0 && <div className="alert" style={{marginBottom:12,borderColor:"var(--accent)"}}>✔ Formulário preenchido com o modelo. Ajuste o que quiser e clique em CALCULAR para atualizar o desenho (o resultado já está abaixo).</div>}
+      <div ref={formRef} style={{scrollMarginTop:190}} />
       <div className="grid-2">
         <div className="card">
           <div className="card-header">⚙ Dimensões</div>
@@ -1875,6 +1878,7 @@ function ParapeitoCalc() {
   const [autoCalc, setAutoCalc] = useState(0);
   const [galeriaAberta, setGaleriaAberta] = useState(false);
   const drawRef = useRef(null);
+  const formRef = useRef(null);
   const scrollPend = useRef(false);
   useEffect(() => {
     if (autoCalc > 0) { scrollPend.current = true; calcular(); }
@@ -1883,7 +1887,7 @@ function ParapeitoCalc() {
   useEffect(() => {
     if (result && scrollPend.current) {
       scrollPend.current = false;
-      setTimeout(() => { if (drawRef.current) drawRef.current.scrollIntoView({ behavior:"smooth", block:"start" }); }, 50);
+      setTimeout(() => { if (formRef.current) formRef.current.scrollIntoView({ behavior:"smooth", block:"start" }); }, 50);
     }
   }, [result]);
   const set = (k,v) => setForm(f=>({...f,[k]:v}));
@@ -1951,6 +1955,8 @@ function ParapeitoCalc() {
   return (
     <div className="content" style={{padding:0}}>
       <ModelosGaleria tipo="parapeito" modelos={MODELOS_PARAPEITO} onEscolher={aplicarModelo} limite={5} onMais={() => { setGaleriaAberta(true); window.scrollTo(0, 0); }} />
+      {autoCalc > 0 && <div className="alert" style={{marginBottom:12,borderColor:"var(--accent)"}}>✔ Formulário preenchido com o modelo. Ajuste o que quiser e clique em CALCULAR para atualizar o desenho (o resultado já está abaixo).</div>}
+      <div ref={formRef} style={{scrollMarginTop:190}} />
       <div className="grid-2">
         <div className="card">
           <div className="card-header">⚙ Dimensões</div>
@@ -2072,6 +2078,7 @@ function GradeCalc() {
   const [autoCalc, setAutoCalc] = useState(0);
   const [galeriaAberta, setGaleriaAberta] = useState(false);
   const drawRef = useRef(null);
+  const formRef = useRef(null);
   const scrollPend = useRef(false);
   useEffect(() => {
     if (autoCalc > 0) { scrollPend.current = true; calcular(); }
@@ -2080,7 +2087,7 @@ function GradeCalc() {
   useEffect(() => {
     if (result && scrollPend.current) {
       scrollPend.current = false;
-      setTimeout(() => { if (drawRef.current) drawRef.current.scrollIntoView({ behavior:"smooth", block:"start" }); }, 50);
+      setTimeout(() => { if (formRef.current) formRef.current.scrollIntoView({ behavior:"smooth", block:"start" }); }, 50);
     }
   }, [result]);
   const set = (k,v) => setForm(f=>({...f,[k]:v}));
@@ -2149,6 +2156,8 @@ function GradeCalc() {
   return (
     <div className="content" style={{padding:0}}>
       <ModelosGaleria tipo="grade" modelos={MODELOS_GRADE} onEscolher={aplicarModelo} limite={5} onMais={() => { setGaleriaAberta(true); window.scrollTo(0, 0); }} />
+      {autoCalc > 0 && <div className="alert" style={{marginBottom:12,borderColor:"var(--accent)"}}>✔ Formulário preenchido com o modelo. Ajuste o que quiser e clique em CALCULAR para atualizar o desenho (o resultado já está abaixo).</div>}
+      <div ref={formRef} style={{scrollMarginTop:190}} />
       <div className="grid-2">
         <div className="card">
           <div className="card-header">⚙ Dimensões</div>
